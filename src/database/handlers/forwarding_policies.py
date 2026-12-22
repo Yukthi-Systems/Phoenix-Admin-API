@@ -33,6 +33,7 @@ async def create_forwarding_policy_entry(
     policy_description: str,
     domain_name: str,
     is_active: bool,
+    keep_original_copy: bool,
     subject_contains: list[str],
     from_emails: list[str],
     forward_to_emails: list[str]
@@ -46,8 +47,8 @@ async def create_forwarding_policy_entry(
             """
             INSERT INTO forwarding_policies (
                 policy_id, policy_name, policy_description, domain_name,
-                subject_contains, from_emails, forward_to_emails, is_active
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                subject_contains, from_emails, forward_to_emails, keep_original_copy, is_active
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
             """,
             uuid.uuid4(),
             policy_name,
@@ -56,6 +57,7 @@ async def create_forwarding_policy_entry(
             subject_contains,
             from_emails,
             forward_to_emails,
+            keep_original_copy,
             is_active
         )
 
@@ -75,6 +77,7 @@ async def edit_forwarding_policy_entry(
     subject_contains: list[str],
     from_emails: list[str],
     forward_to_emails: list[str],
+    keep_original_copy: bool,
     is_active: bool
 ) -> None:
     """
@@ -87,14 +90,15 @@ async def edit_forwarding_policy_entry(
             UPDATE forwarding_policies
             SET policy_name = $1, policy_description = $2,
                 subject_contains = $3, from_emails = $4,
-                forward_to_emails = $5, is_active = $6, updated_at = CURRENT_TIMESTAMP
-            WHERE policy_id = $7 AND domain_name = $8
+                forward_to_emails = $5, keep_original_copy = $6, is_active = $7, updated_at = CURRENT_TIMESTAMP
+            WHERE policy_id = $8 AND domain_name = $9
             """,
             policy_name,
             policy_description,
             subject_contains,
             from_emails,
             forward_to_emails,
+            keep_original_copy,
             is_active,
             policy_id,
             domain_name
@@ -186,7 +190,7 @@ async def export_forwarding_policy_entries(db_session: PgSession, domain_name: s
         offset = (page - 1) * page_size
         entries = await db_session.fetch(
             """
-            SELECT policy_id, policy_name, policy_description, domain_name, 
+            SELECT policy_id, policy_name, policy_description, domain_name, keep_original_copy,
                    is_active, created_at, updated_at, subject_contains, from_emails, forward_to_emails
             FROM forwarding_policies
             WHERE domain_name = $1
@@ -208,6 +212,7 @@ async def export_forwarding_policy_entries(db_session: PgSession, domain_name: s
                 "subject_contains": list(entry["subject_contains"]),
                 "from_emails": list(entry["from_emails"]),
                 "forward_to_emails": list(entry["forward_to_emails"]),
+                "keep_original_copy": entry["keep_original_copy"],
                 "is_active": entry["is_active"],
                 "created_at": entry["created_at"].isoformat(),
                 "updated_at": entry["updated_at"].isoformat()
@@ -265,7 +270,7 @@ async def get_forwarding_policy_entry_by_id(
     try:
         entry = await db_session.fetchrow(
             """
-            SELECT policy_name, policy_description, domain_name, 
+            SELECT policy_name, policy_description, domain_name, keep_original_copy,
                    subject_contains, from_emails, forward_to_emails,
                    is_active, created_at, updated_at
             FROM forwarding_policies
@@ -287,6 +292,7 @@ async def get_forwarding_policy_entry_by_id(
             "subject_contains": list(entry["subject_contains"]),
             "from_emails": list(entry["from_emails"]),
             "forward_to_emails": list(entry["forward_to_emails"]),
+            "keep_original_copy": entry["keep_original_copy"],
             "is_active": entry["is_active"],
             "created_at": entry["created_at"].isoformat(),
             "updated_at": entry["updated_at"].isoformat()

@@ -1120,6 +1120,7 @@ class CreateForwardingPolicyForm(BaseModel):
     policy_description: str = Field(..., title="Policy Description", description="Description of the forwarding policy")
     domain_name: str = Field(..., title="Domain Name", description="Domain name for which the forwarding policy is created")
     is_active: bool = Field(..., title="Is Active", description="Is the forwarding policy active - is_active")
+    keep_original_copy: bool = Field(..., title="Keep Original Copy", description="Whether to keep the original copy of the email")
     subject_contains: List[str] = Field([], title="Subject Contains", description="List of keywords that the email subject should contain for forwarding")
     from_emails: List[str] = Field([], title="From Emails", description="List of email IDs that the email should be from for forwarding")
     forward_to_emails: List[str] = Field(..., title="Forward To Emails", description="List of email IDs to which the email should be forwarded")
@@ -1134,6 +1135,7 @@ class CreateForwardingPolicyForm(BaseModel):
                 "policy_name": "Example Forwarding Policy",
                 "policy_description": "This is a forwarding policy for Example",
                 "is_active": True,
+                "keep_original_copy": True,
                 "subject_contains": ["Important", "Urgent"],
                 "from_emails": ["internal@email.com", "external@email.com", "any@email.com"],
                 "forward_to_emails": ["forwardto@email.com"]

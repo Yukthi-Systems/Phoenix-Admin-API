@@ -69,6 +69,7 @@ async def create_mailbox_forwarding_policy(organization_id: str, data: CreateFor
         forward_to_emails=data.forward_to_emails,
         from_emails=data.from_emails,
         subject_contains=data.subject_contains,
+        keep_original_copy=data.keep_original_copy,
         is_active=data.is_active
     )
 
@@ -116,6 +117,7 @@ async def edit_forwarding_policy(
         subject_contains=data.subject_contains,
         from_emails=data.from_emails,
         forward_to_emails=data.forward_to_emails,
+        keep_original_copy=data.keep_original_copy,
         is_active=data.is_active
     )
 
